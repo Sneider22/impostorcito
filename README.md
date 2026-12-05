@@ -12,7 +12,7 @@ Todos conocen la palabra secreta… menos el impostor.
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript" title="JavaScript" width="32" height="32"/>&nbsp;
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" alt="Tailwind CSS" title="Tailwind CSS" width="32" height="32"/>
 
-`v3.0` · 252 palabras · 12 categorías · 3+ jugadores
+`v4.0` · 252 palabras · 12 categorías · 3+ jugadores
 
 </div>
 
@@ -21,11 +21,11 @@ Todos conocen la palabra secreta… menos el impostor.
 ## Vista previa
 
 <div align="center">
-  <img src="./assets/jugadores.png" alt="Registro de jugadores" width="18%" />&nbsp;
-  <img src="./assets/categorias.png" alt="Selección de categorías" width="18%" />&nbsp;
-  <img src="./assets/inocente.png" alt="Carta de inocente" width="18%" />&nbsp;
-  <img src="./assets/impostor.png" alt="Carta de impostor" width="18%" />&nbsp;
-  <img src="./assets/votacion.png" alt="Votación y resultado" width="18%" />
+  <img src="./assets/jugadores2.png" alt="Registro de jugadores" width="18%" />&nbsp;
+  <img src="./assets/categorias2.png" alt="Selección de categorías" width="18%" />&nbsp;
+  <img src="./assets/inocente2.png" alt="Carta de inocente" width="18%" />&nbsp;
+  <img src="./assets/impostor2.png" alt="Carta de impostor" width="18%" />&nbsp;
+  <img src="./assets/votacion2.png" alt="Votación y resultado" width="18%" />
   <br />
   <sub>Jugadores · Categorías · Inocente · Impostor · Votación</sub>
 </div>
@@ -51,12 +51,12 @@ Todos conocen la palabra secreta… menos el impostor.
 
 | | |
 |---|---|
-| 🎭 **Varios impostores** | Configurable. Con 2 o más, cada impostor recibe una pista **distinta**, así no pueden coordinarse. |
-| 🗂️ **Filtro de categorías** | Activa solo los temas que conoce tu grupo. Todas vienen seleccionadas por defecto. |
-| 🔁 **Sin palabras repetidas** | Ninguna palabra sale dos veces hasta agotar las disponibles. |
-| 🏆 **Marcador** | Puntos acumulados por jugador entre rondas. |
-| 📜 **Historial** | Cada ronda guarda palabra, categoría, impostor(es) y resultado (✓ / ✗), paginado de 3 en 3. |
-| 📱 **Mobile first** | Pensado para pasar un solo teléfono de mano en mano. |
+|  **Varios impostores** | Configurable. Con 2 o más, cada impostor recibe una pista **distinta**, así no pueden coordinarse. |
+|  **Filtro de categorías** | Activa solo los temas que conoce tu grupo. Todas vienen seleccionadas por defecto. |
+|  **Sin palabras repetidas** | Ninguna palabra sale dos veces hasta agotar las disponibles. |
+|  **Marcador** | Puntos acumulados por jugador entre rondas. |
+|  **Historial** | Cada ronda guarda palabra, categoría, impostor(es) y resultado (✓ / ✗), paginado de 3 en 3. |
+|  **Mobile first** | Pensado para pasar un solo teléfono de mano en mano. |
 
 ---
 

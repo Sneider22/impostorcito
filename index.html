@@ -1,224 +1,294 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>El IMPOSTORCITO — versión 3.0</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@300;400;600;800&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#0d0b12">
+    <title>El IMPOSTORCITO — versión 4.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Rubik:wght@600;700;800&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="h-screen flex flex-col items-center justify-center overflow-hidden">
 
-    <!-- PANTALLA 1: SETUP -->
-    <div id="screen-setup" class="w-full flex flex-col h-full py-3 md:py-6 animate-enter app-shell">
-        <div class="text-center mb-4 md:mb-8">
-            <h1 class="text-4xl md:text-7xl font-black title-gradient tracking-wider mb-2 md:mb-3 break-words">
-                El Impostorcito
-            </h1>
-            <p class="text-slate-400 text-xs md:text-base tracking-[0.3em] md:tracking-[0.4em] uppercase font-bold mt-1 md:mt-2">Versión 3.0</p>
-        </div>
+<body>
 
-        <div class="glass-panel flex-1 rounded-2xl md:rounded-3xl p-4 md:p-8 overflow-hidden flex flex-col shadow-2xl">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 md:gap-4 mb-4 md:mb-6">
-                <h3 class="text-white font-black text-lg md:text-3xl">👥 Jugadores</h3>
-                <div class="flex items-center gap-2 md:gap-4 flex-wrap">
-                    <span id="player-count" class="badge bg-pink-500/30 text-pink-200 border-pink-500/50 shadow-lg text-xs md:text-sm">0 Jugadores</span>
-                    <label class="text-xs text-slate-300 uppercase tracking-wide flex items-center gap-1 md:gap-2 font-bold">
-                        🎭 Impostores
-                        <input id="impostor-count" type="number" min="1" value="1" class="w-12 md:w-16 text-center rounded-lg md:rounded-xl bg-black/50 text-white text-sm md:text-base font-black border-2 border-white/20 focus:border-purple-500 focus:outline-none py-1 md:py-2 shadow-lg" />
-                    </label>
+    <!-- Íconos -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+        <symbol id="i-plus" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24">
+            <path d="M5 12h14" />
+        </symbol>
+        <symbol id="i-x" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <path d="M20 6 9 17l-5-5" />
+        </symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+        </symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+            <rect x="5" y="2" width="14" height="20" rx="2.5" />
+            <path d="M11 18h2" />
+        </symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="i-eye-off" viewBox="0 0 24 24">
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+            <path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68" />
+            <path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61" />
+            <path d="M2 2l20 20" />
+        </symbol>
+        <symbol id="i-question" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <path d="M12 17h.01" />
+        </symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24">
+            <path d="m12 19-7-7 7-7M19 12H5" />
+        </symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+        </symbol>
+        <symbol id="i-users" viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+        </symbol>
+        <symbol id="i-home" viewBox="0 0 24 24">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <path d="M9 22V12h6v10" />
+        </symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24">
+            <path d="m15 18-6-6 6-6" />
+        </symbol>
+        <symbol id="i-chevron-right" viewBox="0 0 24 24">
+            <path d="m9 18 6-6-6-6" />
+        </symbol>
+    </svg>
+
+    <!-- PANTALLA 1: JUGADORES -->
+    <div id="screen-setup" class="screen animate-enter">
+        <header class="brand">
+            <p class="eyebrow">Juego de deducción social</p>
+            <h1 class="brand-title">El Impostorcito</h1>
+            <p class="brand-version">versión 4.0</p>
+        </header>
+
+        <section class="panel panel-grow">
+            <div class="panel-head">
+                <h2 class="panel-title">Jugadores <span id="player-count" class="pill">0</span></h2>
+                <div class="stepper" aria-label="Cantidad de impostores">
+                    <span class="stepper-label">Impostores</span>
+                    <button type="button" class="stepper-btn" onclick="stepImpostors(-1)"
+                        aria-label="Menos impostores"><svg class="icon">
+                            <use href="#i-minus" />
+                        </svg></button>
+                    <input id="impostor-count" type="number" min="1" value="1" inputmode="numeric" />
+                    <button type="button" class="stepper-btn" onclick="stepImpostors(1)"
+                        aria-label="Más impostores"><svg class="icon">
+                            <use href="#i-plus" />
+                        </svg></button>
                 </div>
             </div>
 
-            <div id="players-list" class="overflow-y-auto flex-1 space-y-2 md:space-y-4 pr-2 md:pr-3 mb-3 md:mb-5 custom-scrollbar">
+            <div id="players-list" class="players-list scroll">
                 <!-- Inputs dinámicos -->
             </div>
 
-            <div class="mt-3 md:mt-5">
-                <div class="players-bar">
-                    <input id="quick-player-name" type="text" placeholder="Nuevo jugador..." class="quick-input player-input p-3 md:p-5 rounded-xl md:rounded-2xl text-white input-field placeholder-slate-500 font-bold text-sm md:text-lg" />
-                    <button onclick="addQuickPlayer()" class="quick-add btn-primary text-white rounded-xl md:rounded-2xl shadow-xl text-xl md:text-2xl font-bold w-12 md:w-14 h-12 md:h-14 flex items-center justify-center p-0">
-                        ➕
-                    </button>
-                </div>
-                <div class="mt-2 md:mt-4 flex justify-end">
-                    <button onclick="resetScores()" class="text-xs md:text-sm text-slate-400 hover:text-white transition-colors font-semibold">
-                        🔄 Reset marcador
-                    </button>
-                </div>
+            <div class="players-bar">
+                <input id="quick-player-name" type="text" placeholder="Nuevo jugador" class="field"
+                    autocomplete="off" />
+                <button onclick="addQuickPlayer()" class="btn btn-soft btn-add" aria-label="Agregar jugador">
+                    <svg class="icon">
+                        <use href="#i-plus" />
+                    </svg><span>Agregar</span>
+                </button>
             </div>
-        </div>
 
-        <div class="mt-4 md:mt-8">
-            <button onclick="startGame()" class="btn-neon w-full py-4 md:py-6 rounded-2xl md:rounded-3xl text-base md:text-2xl font-black text-white shadow-2xl tracking-wider">
-                🎮 ¡INICIAR PARTIDA!
-            </button>
-        </div>
-        
-        <div class="mt-4 md:mt-6 text-center">
-            <p class="text-slate-500 text-xs md:text-sm font-medium opacity-70">
-                © Sneider, Nicol y Raiber 
-            </p>
-        </div>
+            <div class="panel-foot">
+                <button onclick="resetScores()" class="link-btn">
+                    <svg class="icon">
+                        <use href="#i-reset" />
+                    </svg> Reiniciar marcador
+                </button>
+            </div>
+        </section>
+
+        <button onclick="startGame()" class="btn btn-primary btn-lg btn-block">
+            Iniciar partida <svg class="icon">
+                <use href="#i-arrow-right" />
+            </svg>
+        </button>
+
+        <p class="credits">Sneider, Nicol y Raiber</p>
     </div>
 
-    <!-- PANTALLA 2: SELECCIÓN DE CATEGORÍAS -->
-    <div id="screen-categories" class="hidden-screen w-full flex flex-col h-full py-4 md:py-6 animate-enter app-shell">
-        <div class="text-center mb-6 md:mb-8">
-            <h1 class="text-3xl md:text-5xl font-black title-gradient tracking-wider mb-2 md:mb-3">
-                Elige las Categorías
-            </h1>
-            <p class="text-slate-400 text-sm md:text-base mt-2 font-semibold">Selecciona las categorías que quieres jugar</p>
-        </div>
+    <!-- PANTALLA 2: CATEGORÍAS -->
+    <div id="screen-categories" class="screen hidden-screen">
+        <header class="screen-head">
+            <p class="eyebrow">Paso 2 de 2</p>
+            <h1 class="screen-title">Categorías</h1>
+            <p class="screen-sub">Activa solo los temas que conoce tu grupo.</p>
+        </header>
 
-        <div class="glass-panel flex-1 rounded-2xl md:rounded-3xl p-5 md:p-6 overflow-y-auto custom-scrollbar">
-            <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+        <section class="panel panel-grow">
+            <div class="panel-head">
+                <h2 class="panel-title">Temas <span id="categories-count" class="pill">0</span></h2>
+                <div class="inline-actions">
+                    <button onclick="selectAllCategories()" class="link-btn">Todas</button>
+                    <span class="divider-dot" aria-hidden="true"></span>
+                    <button onclick="deselectAllCategories()" class="link-btn">Ninguna</button>
+                </div>
+            </div>
+            <div id="categories-grid" class="categories-grid scroll">
                 <!-- Categorías dinámicas -->
             </div>
-        </div>
+        </section>
 
-        <div class="mt-6 md:mt-8 space-y-3 md:space-y-4">
-            <button onclick="selectAllCategories()" class="btn-secondary text-white w-full py-3 md:py-4 rounded-xl md:rounded-2xl font-bold text-sm md:text-base">
-                ✅ Seleccionar Todas
+        <div class="actions">
+            <button onclick="confirmCategories()" class="btn btn-primary btn-lg btn-block">
+                Continuar <svg class="icon">
+                    <use href="#i-arrow-right" />
+                </svg>
             </button>
-            <button onclick="deselectAllCategories()" class="btn-secondary text-white w-full py-3 md:py-4 rounded-xl md:rounded-2xl font-bold text-sm md:text-base">
-                ❌ Deseleccionar Todas
-            </button>
-            <button onclick="confirmCategories()" class="btn-neon w-full py-4 md:py-6 rounded-2xl md:rounded-3xl text-base md:text-xl font-black text-white shadow-2xl tracking-wider">
-                🚀 Continuar
-            </button>
-            <button onclick="goBackToSetup()" class="text-slate-400 text-sm md:text-base py-2 hover:text-white transition-colors font-semibold text-center w-full">
-                ← Volver
+            <button onclick="goBackToSetup()" class="link-btn link-center">
+                <svg class="icon">
+                    <use href="#i-arrow-left" />
+                </svg> Volver
             </button>
         </div>
     </div>
 
     <!-- PANTALLA 3: PASE -->
-    <div id="screen-pass" class="hidden-screen w-full text-center animate-enter h-full flex flex-col justify-center app-shell px-4 md:px-6">
-        <div class="mb-6 md:mb-16 relative group">
-            <div class="absolute inset-0 bg-pink-600 blur-[60px] md:blur-[80px] opacity-30 group-hover:opacity-40 transition-opacity"></div>
-            <div class="relative w-24 h-24 md:w-40 md:h-40 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-full flex items-center justify-center mx-auto border-3 md:border-4 border-slate-700 shadow-2xl">
-                <span class="text-5xl md:text-8xl icon-bounce">🤫</span>
-            </div>
-        </div>
-        
-        <p class="text-slate-400 text-xs md:text-lg uppercase tracking-[0.3em] md:tracking-[0.4em] mb-3 md:mb-5 font-bold">Dale el móvil a</p>
-        <h1 id="current-player-name" class="text-2xl md:text-7xl font-black text-white mb-6 md:mb-16 game-font break-words leading-tight drop-shadow-2xl title-gradient">NOMBRE</h1>
-        
-        <button onclick="revealRole()" class="btn-secondary text-white w-full py-4 md:py-7 rounded-2xl md:rounded-3xl text-base md:text-2xl font-black shadow-2xl">
-            👁️ VER MI CARTA
+    <div id="screen-pass" class="screen screen-center hidden-screen">
+        <div class="pass-icon" aria-hidden="true">🤫</div>
+        <p class="eyebrow">Pásale el teléfono a</p>
+        <h1 id="current-player-name" class="player-name break-words">NOMBRE</h1>
+        <p id="turn-progress" class="screen-sub">Jugador 1 de 3</p>
+        <p class="note">Que nadie más mire la pantalla.</p>
+
+        <button onclick="revealRole()" class="btn btn-primary btn-lg btn-block">
+            <svg class="icon">
+                <use href="#i-eye" />
+            </svg> Ver mi carta
         </button>
     </div>
 
-    <!-- PANTALLA 3: REVELACIÓN -->
-    <div id="screen-reveal" class="hidden-screen w-full animate-enter h-full flex flex-col justify-center app-shell px-4 md:px-6">
-        
-        <div id="role-card" class="glass-panel p-4 md:p-10 rounded-2xl md:rounded-3xl mb-4 md:mb-8 relative overflow-hidden min-h-[320px] md:min-h-[450px] flex flex-col justify-center items-center border-2 shadow-2xl">
-            
-            <div class="mb-4 md:mb-8 transform hover:scale-110 transition-transform duration-500">
-                <span id="role-icon" class="text-5xl md:text-9xl drop-shadow-2xl block"></span>
+    <!-- PANTALLA 4: REVELACIÓN -->
+    <div id="screen-reveal" class="screen screen-center hidden-screen">
+        <div id="role-card" class="role-card">
+            <div id="role-icon" class="role-icon" aria-hidden="true"></div>
+
+            <p id="role-title" class="role-title">CATEGORÍA</p>
+            <h1 id="secret-word" class="secret-word break-words">PALABRA</h1>
+
+            <div id="hint-box" class="hint-box hidden">
+                <p class="hint-label">Tu pista</p>
+                <p id="impostor-hint" class="hint-text break-words"></p>
             </div>
 
-            <h2 id="role-title" class="text-xs md:text-base font-black mb-3 md:mb-6 tracking-[0.3em] md:tracking-[0.5em] uppercase opacity-80">OBJETIVO</h2>
-            
-            <div id="word-container" class="w-full relative z-10 text-center px-2 md:px-4">
-                <h1 id="secret-word" class="text-2xl md:text-6xl font-black uppercase break-words leading-tight mb-2 md:mb-4 filter drop-shadow-2xl">PALABRA</h1>
-            </div>
-
-            <div id="hint-box" class="hidden mt-4 md:mt-10 w-full bg-gradient-to-br from-red-950/80 to-orange-950/80 border-2 border-red-500/50 rounded-2xl md:rounded-3xl p-4 md:p-6 animate-enter shadow-2xl">
-                <div class="flex justify-center items-center gap-2 md:gap-3 mb-2 md:mb-4">
-                    <span class="text-xs md:text-sm text-red-200 uppercase tracking-widest font-black">🔍 PISTA CLAVE</span>
-                </div>
-                <p id="impostor-hint" class="text-lg md:text-3xl text-white font-black font-mono tracking-wider text-center break-words"></p>
-            </div>
-
-            <p class="mt-4 md:mt-10 text-xs text-slate-400 uppercase tracking-wider text-center font-bold">Memoriza rápido y borra</p>
+            <p class="note role-note">Memorízala y pasa el teléfono</p>
         </div>
 
-        <button onclick="nextTurn()" class="btn-primary text-white w-full py-4 md:py-6 rounded-2xl md:rounded-3xl text-base md:text-2xl font-black shadow-2xl">
-            ✅ OCULTAR Y PASAR
+        <button onclick="nextTurn()" class="btn btn-soft btn-lg btn-block">
+            <svg class="icon">
+                <use href="#i-eye-off" />
+            </svg> Ocultar y pasar
         </button>
     </div>
 
-    <!-- PANTALLA 4: VOTACIÓN -->
-    <div id="screen-vote" class="hidden-screen w-full text-center animate-enter h-full flex flex-col justify-center app-shell px-4 md:px-6 overflow-y-auto">
-        <div class="mb-4 md:mb-10">
-            <span class="text-5xl md:text-8xl animate-bounce inline-block drop-shadow-2xl">🔥</span>
-        </div>
-        <h1 class="text-2xl md:text-5xl font-black text-white mb-3 md:mb-4 game-font title-gradient">¡A VOTAR!</h1>
-        <p class="text-sm md:text-xl text-slate-300 mb-4 md:mb-10 px-2 md:px-4 font-semibold">¿Quién miente?</p>
+    <!-- PANTALLA 5: VOTACIÓN -->
+    <div id="screen-vote" class="screen screen-center hidden-screen">
+        <header class="screen-head">
+            <p class="eyebrow">Ronda terminada</p>
+            <h1 class="screen-title">Hora de votar</h1>
+            <p class="screen-sub">Discutan y señalen a quien creen que miente.</p>
+        </header>
 
-        <div class="category-badge p-4 md:p-8 rounded-2xl md:rounded-3xl border-2 mb-4 md:mb-8 shadow-2xl">
-            <p class="text-xs text-indigo-200 uppercase mb-2 md:mb-4 tracking-widest font-black">Tema</p>
-            <p id="final-category" class="text-xl md:text-4xl text-white font-black game-font">CATEGORÍA</p>
+        <div class="topic-box">
+            <p class="topic-label">Tema</p>
+            <p id="final-category" class="topic-value">CATEGORÍA</p>
         </div>
 
-        <div id="spoiler-section" class="hidden mb-4 md:mb-8 bg-black/80 p-4 md:p-8 rounded-2xl md:rounded-3xl border-2 border-white/30 relative overflow-hidden shadow-2xl">
-            <div class="absolute top-0 left-0 w-1.5 md:w-2 h-full bg-gradient-to-b from-cyan-500 via-purple-500 to-pink-500"></div>
-            <div class="flex flex-col gap-3 md:gap-5 text-left pl-3 md:pl-5">
-                <div class="flex justify-between items-center">
-                    <p class="text-xs text-slate-400 uppercase font-black">Palabra</p>
-                    <p id="reveal-word-final" class="text-cyan-300 font-black text-base md:text-2xl tracking-wide break-words"></p>
-                </div>
-                <div class="h-px bg-white/30 w-full"></div>
-                <div class="flex justify-between items-center">
-                    <p class="text-xs text-slate-400 uppercase font-black">Impostor</p>
-                    <p id="reveal-impostor-final" class="text-red-300 font-black text-base md:text-2xl tracking-wide uppercase break-words"></p>
-                </div>
+        <div id="spoiler-section" class="hidden reveal-box">
+            <div class="reveal-row">
+                <span class="reveal-label">Palabra</span>
+                <span id="reveal-word-final" class="reveal-value tone-innocent break-words"></span>
+            </div>
+            <div class="reveal-row">
+                <span class="reveal-label">Impostor</span>
+                <span id="reveal-impostor-final" class="reveal-value tone-impostor break-words"></span>
             </div>
         </div>
 
-        <div id="final-scoreboard" class="hidden mb-4 md:mb-8 text-sm md:text-base">
-            <!-- dinámico: ranking -->
+        <div id="final-scoreboard" class="hidden history">
+            <!-- dinámico: historial -->
         </div>
 
-        <div class="space-y-3 md:space-y-4 mt-auto w-full pb-4 md:pb-6">
-            <button onclick="showSpoiler()" id="btn-spoiler" class="btn-secondary text-white w-full py-4 md:py-5 rounded-xl md:rounded-2xl font-black text-sm md:text-lg border-2 shadow-xl">
-                🔓 VER RESULTADO
+        <div class="actions vote-actions">
+            <button onclick="showSpoiler()" id="btn-spoiler" class="btn btn-primary btn-lg btn-block">
+                <svg class="icon">
+                    <use href="#i-eye" />
+                </svg> Ver resultado
             </button>
-            <div id="result-controls" class="hidden mt-3 md:mt-4 space-y-3 md:space-y-4">
-                <div class="flex gap-3 md:gap-4">
-                    <button onclick="awardImpostorPoint()" id="btn-impostor-win" class="btn-danger w-1/2 py-4 md:py-5 rounded-xl md:rounded-2xl text-white font-black text-xs md:text-base shadow-xl">
-                        😈 Impostor (+1)
+            <div id="result-controls" class="hidden result-controls">
+                <p class="result-question">¿Se salvó el impostor?</p>
+                <div class="btn-pair">
+                    <button onclick="awardImpostorPoint()" id="btn-impostor-win" class="btn btn-impostor">
+                        Sí, se salvó <span class="btn-tag">+1</span>
                     </button>
-                    <button onclick="noPointsThisRound()" id="btn-no-points" class="btn-secondary w-1/2 py-4 md:py-5 rounded-xl md:rounded-2xl text-white font-black text-xs md:text-base shadow-xl">
-                        ⚪ Nadie
+                    <button onclick="noPointsThisRound()" id="btn-no-points" class="btn btn-soft">
+                        No, lo atraparon
                     </button>
                 </div>
             </div>
-            <button onclick="restartGame()" class="btn-neon w-full py-4 md:py-5 rounded-xl md:rounded-2xl text-sm md:text-xl font-black text-white uppercase tracking-wider shadow-2xl">
-                🔄 Jugar Otra Vez
+            <button onclick="restartGame()" class="btn btn-primary btn-block">
+                <svg class="icon">
+                    <use href="#i-reset" />
+                </svg> Jugar otra vez
             </button>
-            <button onclick="goToSetup()" class="btn-neon w-full py-4 md:py-5 rounded-xl md:rounded-2xl text-sm md:text-xl font-black text-white uppercase tracking-wider shadow-2xl">
-                🏠 Regresar al inicio
-            </button>
-            <button onclick="fullReset()" class="text-slate-500 text-xs md:text-sm py-2 md:py-3 hover:text-white transition-colors font-semibold">
-                🔄 Cambiar Jugadores
-            </button>
+            <div class="btn-pair">
+                <button onclick="goToSetup()" class="btn btn-ghost">
+                    <svg class="icon">
+                        <use href="#i-home" />
+                    </svg> Inicio
+                </button>
+                <button onclick="fullReset()" class="btn btn-ghost">
+                    <svg class="icon">
+                        <use href="#i-users" />
+                    </svg> Jugadores
+                </button>
+            </div>
         </div>
-        
-        <div class="mt-4 md:mt-6 text-center pb-2">
-            <p class="text-slate-500 text-xs md:text-sm font-medium opacity-70">
-                © Sneider, Nicol y Raiber
-            </p>
-        </div>
+
+        <p class="credits">Sneider, Nicol y Raiber</p>
     </div>
 
     <!-- NOTIFICACIONES -->
     <div id="toast-container" aria-live="polite"></div>
 
     <div id="confirm-modal" class="confirm-overlay">
-        <div class="glass-panel confirm-box rounded-2xl md:rounded-3xl p-6 md:p-8 text-center">
-            <p class="text-4xl mb-3">🤔</p>
-            <p id="confirm-message" class="text-white font-bold text-base md:text-lg mb-6"></p>
-            <div class="flex gap-3">
-                <button id="confirm-cancel" class="btn-secondary w-1/2 py-3 rounded-xl text-white font-bold text-sm md:text-base">Cancelar</button>
-                <button id="confirm-ok" class="btn-danger w-1/2 py-3 rounded-xl text-white font-black text-sm md:text-base">Sí, reiniciar</button>
+        <div class="panel confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirm-message">
+            <p id="confirm-message" class="confirm-message"></p>
+            <p class="confirm-sub">Esta acción no se puede deshacer.</p>
+            <div class="btn-pair">
+                <button id="confirm-cancel" class="btn btn-ghost">Cancelar</button>
+                <button id="confirm-ok" class="btn btn-impostor">Sí, reiniciar</button>
             </div>
         </div>
     </div>
 
     <script src="js/script.js"></script>
 </body>
+
 </html>

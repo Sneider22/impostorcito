@@ -174,12 +174,14 @@ window.onload = () => {
 function addPlayerInput(value = "") {
     const container = document.getElementById('players-list');
     const div = document.createElement('div');
-    div.className = "flex gap-3 animate-enter player-input-item";
+    div.className = "player-input-item animate-enter";
     div.innerHTML = `
-        <input type="text" placeholder="Nombre..." value="${value}" 
-            class="player-input w-full p-5 rounded-2xl text-white font-bold text-lg input-field placeholder-slate-500">
-        <button onclick="this.parentElement.remove(); updatePlayerCount()" 
-            class="px-5 rounded-2xl bg-red-900/40 text-red-300 border-2 border-red-900/60 hover:bg-red-900/60 transition-all font-black min-h-[52px] shadow-lg">✕</button>
+        <span class="player-index"></span>
+        <input type="text" placeholder="Nombre" value="${escapeHtml(value)}" autocomplete="off"
+            class="player-input field">
+        <button onclick="this.parentElement.remove(); updatePlayerCount()" class="player-remove" aria-label="Quitar jugador">
+            <svg class="icon"><use href="#i-x"/></svg>
+        </button>
     `;
     container.appendChild(div);
     updatePlayerCount();
@@ -201,7 +203,8 @@ function addQuickPlayer(){
 
 function updatePlayerCount() {
     const count = document.getElementsByClassName('player-input').length;
-    document.getElementById('player-count').innerText = `${count} JUGADORES`;
+    document.getElementById('player-count').innerText = count;
+    document.querySelectorAll('.player-index').forEach((el, i) => el.innerText = i + 1);
     const impostorInput = document.getElementById('impostor-count');
     if(impostorInput){
         const maxAllowed = Math.max(1, Math.floor(count/2));
@@ -210,8 +213,15 @@ function updatePlayerCount() {
     }
 }
 
+function stepImpostors(delta) {
+    const input = document.getElementById('impostor-count');
+    if(!input) return;
+    const max = Number(input.max) || 1;
+    input.value = Math.min(max, Math.max(1, (Number(input.value) || 1) + delta));
+}
+
 function showScreen(screenId) {
-    document.querySelectorAll('body > div').forEach(div => div.classList.add('hidden-screen'));
+    document.querySelectorAll('.screen').forEach(div => div.classList.add('hidden-screen'));
     const target = document.getElementById(screenId);
     if(target) {
         target.classList.remove('hidden-screen');
@@ -249,17 +259,22 @@ function showCategoriesScreen() {
     
     allCategories.forEach(cat => {
         const isSelected = selectedCategories.includes(cat);
-        const card = document.createElement('div');
-        card.className = `category-card rounded-xl md:rounded-2xl p-4 md:p-5 ${isSelected ? 'selected' : ''}`;
+        const wordCount = database.filter(item => item.cat === cat).length;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `category-card ${isSelected ? 'selected' : ''}`;
         card.onclick = () => toggleCategory(cat, card);
         card.innerHTML = `
-            <div class="flex items-center justify-between">
-                <span class="text-white font-bold text-base md:text-lg">${escapeHtml(cat)}</span>
-            </div>
+            <span>
+                <span class="category-name">${escapeHtml(cat)}</span>
+                <span class="category-meta">${wordCount} palabras</span>
+            </span>
+            <span class="category-check"><svg class="icon"><use href="#i-check"/></svg></span>
         `;
         grid.appendChild(card);
     });
-    
+    updateCategoriesCount();
+
     showScreen('screen-categories');
 }
 
@@ -272,6 +287,12 @@ function toggleCategory(category, cardElement) {
         selectedCategories.push(category);
         cardElement.classList.add('selected');
     }
+    updateCategoriesCount();
+}
+
+function updateCategoriesCount() {
+    const el = document.getElementById('categories-count');
+    if(el) el.innerText = selectedCategories.length;
 }
 
 function selectAllCategories() {
@@ -279,12 +300,14 @@ function selectAllCategories() {
     selectedCategories = [...allCategories];
     const cards = document.querySelectorAll('.category-card');
     cards.forEach(card => card.classList.add('selected'));
+    updateCategoriesCount();
 }
 
 function deselectAllCategories() {
     selectedCategories = [];
     const cards = document.querySelectorAll('.category-card');
     cards.forEach(card => card.classList.remove('selected'));
+    updateCategoriesCount();
 }
 
 function confirmCategories() {
@@ -353,6 +376,7 @@ function setupRound() {
 
 function updatePassScreen() {
     document.getElementById('current-player-name').innerText = currentPlayerNames[turnIndex];
+    document.getElementById('turn-progress').innerText = `Jugador ${turnIndex + 1} de ${currentPlayerNames.length}`;
 }
 
 function updateScoreboard(targetId = 'final-scoreboard'){
@@ -362,9 +386,14 @@ function updateScoreboard(targetId = 'final-scoreboard'){
 
     // Mostrar historial de rondas
     if(roundHistory.length === 0){
-        board.innerHTML = '<p class="text-slate-400 text-center py-6 font-semibold">Sin historial de rondas aún</p>';
+        board.innerHTML = '<p class="history-empty">Sin historial de rondas aún</p>';
         return;
     }
+
+    const heading = document.createElement('p');
+    heading.className = 'history-title';
+    heading.innerText = 'Historial';
+    board.appendChild(heading);
 
     // Invertir historial para mostrar más reciente primero
     const reversedHistory = [...roundHistory].reverse();
@@ -379,28 +408,27 @@ function updateScoreboard(targetId = 'final-scoreboard'){
     pageEntries.forEach((round, i) => {
         const actualIndex = roundHistory.length - (start + i);
         const won = round.won !== undefined ? round.won : false;
-        const resultIcon = won ? '✓' : '✗';
-        const resultColor = won ? 'text-green-400' : 'text-red-400';
+        const result = won
+            ? '<span class="round-result won"><svg class="icon"><use href="#i-check"/></svg>Se salvó</span>'
+            : '<span class="round-result lost"><svg class="icon"><use href="#i-x"/></svg>Atrapado</span>';
         const row = document.createElement('div');
-        row.className = 'scoreboard-item bg-white/8 rounded-xl md:rounded-2xl px-4 md:px-5 py-3 md:py-4 mb-2 md:mb-3 shadow-lg';
+        row.className = 'scoreboard-item';
         row.innerHTML = `
-            <div class="flex flex-col gap-2 md:gap-2.5">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2 md:gap-3">
-                        <span class="font-mono text-sm md:text-base text-slate-300 font-black">#${roundHistory.length - actualIndex}</span>
-                        <span class="text-xs md:text-sm text-slate-400 uppercase font-bold">${escapeHtml(round.category)}</span>
-                    </div>
-                    <span class="${resultColor} text-xl md:text-3xl font-black">${resultIcon}</span>
+            <div class="round-head">
+                <div>
+                    <span class="round-num">#${roundHistory.length - actualIndex}</span>
+                    <span class="round-cat">${escapeHtml(round.category)}</span>
                 </div>
-                <div class="flex items-center justify-between pt-2 md:pt-2.5 border-t border-white/10">
-                    <div class="flex flex-col flex-1 min-w-0 pr-2">
-                        <span class="text-xs md:text-sm text-slate-400 uppercase font-bold mb-1">Palabra</span>
-                        <span class="text-cyan-300 font-bold text-sm md:text-base truncate">${escapeHtml(round.word)}</span>
-                    </div>
-                    <div class="flex flex-col items-end flex-1 min-w-0">
-                        <span class="text-xs md:text-sm text-slate-400 uppercase font-bold mb-1">Impostor</span>
-                        <span class="text-red-300 font-bold text-sm md:text-base text-right break-words">${escapeHtml(round.impostors.join(', ') || '—')}</span>
-                    </div>
+                ${result}
+            </div>
+            <div class="round-body">
+                <div>
+                    <span class="round-label">Palabra</span>
+                    <span class="round-value tone-innocent">${escapeHtml(round.word)}</span>
+                </div>
+                <div>
+                    <span class="round-label">Impostor</span>
+                    <span class="round-value tone-impostor">${escapeHtml(round.impostors.join(', ') || '—')}</span>
                 </div>
             </div>
         `;
@@ -409,22 +437,24 @@ function updateScoreboard(targetId = 'final-scoreboard'){
 
     if(pages > 1){
         const controls = document.createElement('div');
-        controls.className = 'flex items-center justify-center gap-4 mt-5';
+        controls.className = 'history-pager';
 
         const prev = document.createElement('button');
-        prev.className = 'px-5 py-3 rounded-2xl bg-slate-800 text-white text-base font-black border-2 border-slate-700 hover:bg-slate-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg';
-        prev.innerText = '◀ Anterior';
+        prev.className = 'pager-btn';
+        prev.setAttribute('aria-label', 'Rondas más recientes');
+        prev.innerHTML = '<svg class="icon"><use href="#i-chevron-left"/></svg>';
         prev.disabled = (scoreboardPage === 0);
         prev.onclick = () => { scoreboardPage = Math.max(0, scoreboardPage-1); updateScoreboard(targetId); };
 
         const next = document.createElement('button');
-        next.className = 'px-5 py-3 rounded-2xl bg-slate-800 text-white text-base font-black border-2 border-slate-700 hover:bg-slate-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg';
-        next.innerText = 'Siguiente ▶';
+        next.className = 'pager-btn';
+        next.setAttribute('aria-label', 'Rondas anteriores');
+        next.innerHTML = '<svg class="icon"><use href="#i-chevron-right"/></svg>';
         next.disabled = (scoreboardPage >= pages-1);
         next.onclick = () => { scoreboardPage = Math.min(pages-1, scoreboardPage+1); updateScoreboard(targetId); };
 
         const pageInfo = document.createElement('div');
-        pageInfo.className = 'text-slate-200 text-base font-bold';
+        pageInfo.className = 'pager-info';
         pageInfo.innerText = `${scoreboardPage+1} / ${pages}`;
 
         controls.appendChild(prev);
@@ -461,14 +491,14 @@ function revealRole() {
 
     hintBox.classList.add('hidden');
     
+    card.classList.remove('is-impostor', 'is-innocent');
+
     if (isImpostor) {
+        card.classList.add('is-impostor');
         icon.innerText = "😈";
-        title.innerText = "ERES EL IMPOSTOR";
-        title.style.color = "#ef4444";
-        
-        word.innerText = "IMPOSTOR";
-        word.className = "text-5xl md:text-6xl font-black mb-2 role-impostor animate-pulse";
-        
+        title.innerText = "No conoces la palabra";
+        word.innerText = "Eres el impostor";
+
         hintBox.classList.remove('hidden');
         
         // Asignar pista según el índice del impostor
@@ -476,21 +506,13 @@ function revealRole() {
         const hints = currentRoundData.hints || [currentRoundData.hint]; // Compatibilidad con formato antiguo
         const selectedHint = hints[impostorIndexInArray] || hints[0]; // Si hay más impostores que pistas, usar la primera
         
-        hintText.innerText = selectedHint.toUpperCase();
-        
-        card.style.borderColor = "#ef4444";
-        card.style.boxShadow = "inset 0 0 80px rgba(239, 68, 68, 0.4), 0 25px 80px rgba(239, 68, 68, 0.3)";
+        hintText.innerText = selectedHint;
 
     } else {
+        card.classList.add('is-innocent');
         icon.innerText = "😇";
-        title.innerText = `CATEGORÍA: ${currentRoundData.cat}`;
-        title.style.color = "#38bdf8";
-
+        title.innerText = currentRoundData.cat;
         word.innerText = currentRoundData.word;
-        word.className = "text-4xl md:text-6xl font-black mb-2 role-innocent uppercase";
-        
-        card.style.borderColor = "#38bdf8";
-        card.style.boxShadow = "inset 0 0 80px rgba(56, 189, 248, 0.2), 0 25px 80px rgba(56, 189, 248, 0.15)";
     }
 
     showScreen('screen-reveal');
@@ -533,7 +555,7 @@ function awardImpostorPoint(){
 
 function noPointsThisRound(){
     afterAward(false); // false = impostor perdió
-    showToast('⚪ Nadie suma puntos esta ronda', 'info');
+    showToast('Nadie suma puntos esta ronda', 'info');
 }
 
 function afterAward(impostorWon = false){
@@ -605,10 +627,9 @@ document.addEventListener('DOMContentLoaded', () => {
 function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
     if(!container) return;
-    const icons = { warn: '⚠️', danger: '', info: '', success: '✅' };
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    toast.textContent = `${icons[type] ? icons[type] + ' ' : ''}${message}`;
+    toast.textContent = message;
     container.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add('show'));
     setTimeout(() => {
